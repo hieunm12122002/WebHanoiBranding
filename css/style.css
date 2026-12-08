@@ -1,0 +1,287 @@
+/* =========================================================
+   HÀNỘI — design: Figma (artboard 1800px) · motion: outthere.studio
+   ========================================================= */
+
+/* ---------- 0. Font (tự host) ---------- */
+@font-face {
+  font-family: 'Cal Sans';
+  src: url('../assets/fonts/CalSans-Regular.ttf') format('truetype');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Dont Waste That Napkin';
+  src: url('../assets/fonts/dont-waste-that-napkin.otf') format('opentype');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+
+/* ---------- 1. Tokens ---------- */
+:root {
+  --red: #ab1111;          /* nền trang chủ, tag footer trang di tích */
+  --blue: #002ed3;         /* chữ trang di tích, khối NEXT, tag footer trang chủ */
+  --sky: #adc3e4;          /* nền trang di tích, chữ trang chủ */
+  --tag-ink: #a7c4e8;      /* chữ trong tag footer */
+  --ink: #000000;          /* đường kẻ */
+
+  --bg: var(--sky);
+  --fg: var(--blue);
+  --tag: var(--red);
+  --dim: .7;
+
+  /* 1 px Figma (artboard 1800px). main.js ghi đè theo bề rộng thật, không tính thanh cuộn */
+  --px: calc(100vw / 1800);
+  --line: max(1px, calc(2 * var(--px)));
+  --nav-top: 82;           /* toạ độ y của menu trên artboard */
+  --nav-line: 412;         /* toạ độ y của đường kẻ dưới menu */
+
+  /* Easing của Webflow IX2 */
+  --out-expo: cubic-bezier(.19, 1, .22, 1);
+  --in-out-expo: cubic-bezier(1, 0, 0, 1);
+  --out-quart: cubic-bezier(.165, .84, .44, 1);
+  --out-quint: cubic-bezier(.22, 1, .36, 1);
+  --ease-out: cubic-bezier(0, 0, .58, 1);
+}
+body.theme-red { --bg: var(--red); --fg: var(--sky); --tag: var(--blue); --nav-top: 63; --nav-line: 393; }
+
+/* ---------- 2. Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: 'Cal Sans', 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 400;
+  line-height: 1.2;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+::selection { color: var(--bg); background: var(--fg); }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+h1, h2, h3, p, ul { margin: 0; font-weight: 400; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- 3. Chữ theo Figma ---------- */
+.t-display {                                   /* tiêu đề + "next", 128px */
+  font-family: 'Dont Waste That Napkin', 'Cal Sans', sans-serif;
+  font-size: calc(128 * var(--px));
+  line-height: 1.15;
+}
+.t-36 { font-size: calc(36 * var(--px)); line-height: normal; }
+.t-24 { font-size: calc(24 * var(--px)); line-height: normal; }
+.t-flow p + p { margin-top: 1.3em; margin-top: 1lh; }   /* dòng trống giữa 2 đoạn như Figma */
+.is-dim { opacity: var(--dim); }
+
+/* ---------- 4. Khung trang mới: [nội dung 1345 | kẻ dọc | menu] ---------- */
+.shell { display: flex; align-items: stretch; width: 100%; }
+.col-main {
+  position: relative; flex: none;
+  width: calc(1345 * var(--px));
+}
+.col-main::after {                                  /* đường kẻ dọc */
+  content: ""; position: absolute; top: 0; right: 0; z-index: 3;
+  width: var(--line); height: 100%;
+  background-color: var(--ink); transform-origin: 50% 0;
+}
+.col-side { flex: 1; min-width: 0; }
+.side-sticky { position: sticky; top: 0; padding-top: calc(var(--nav-top) * var(--px)); }
+.side-nav {
+  display: flex; flex-direction: column; align-items: flex-start;
+  gap: calc(27 * var(--px));
+  padding-left: calc(53 * var(--px));
+}
+.side-nav .nav-link {
+  display: inline-flex; flex-direction: column; align-items: flex-start;
+  font-size: calc(40 * var(--px)); line-height: calc(52 * var(--px));
+  text-transform: uppercase; text-decoration: none; color: var(--fg);
+}
+.side-nav .u-line { display: block; width: 0; height: var(--line); background-color: currentColor; }
+.side-line.divider {
+  width: calc(100% - 7 * var(--px)); height: var(--line);
+  margin: calc((var(--nav-line) - var(--nav-top) - 3 * 52 - 2 * 27) * var(--px)) 0 0 calc(7 * var(--px));
+  background-color: var(--ink); opacity: 1;
+}
+
+/* Canvas: phần tử đặt đúng toạ độ Figma (pages.js ghi left/top/width/height) */
+.canvas { position: relative; width: 100%; }
+.cv-item { position: absolute; margin: 0; }
+.cv-img { display: block; color: inherit; }
+.cv-img .img-mask { height: 100%; }
+
+/* Logo trang chủ: cố định, thu nhỏ khi cuộn (main.js) */
+.home-logo { position: fixed; z-index: 50; display: block; transform-origin: 0 0; will-change: transform; }
+.home-logo img { width: 100%; height: auto; }
+
+/* Khối NEXT */
+.next-block {
+  position: absolute; left: 0; display: block;
+  width: 100%; height: calc(536 * var(--px));
+  background-color: var(--blue); color: var(--sky); text-decoration: none;
+}
+.next-label { position: absolute; left: calc(48 * var(--px)); top: calc(16 * var(--px)); }
+
+/* A12: hover NEXT — nền chuyển đỏ, chữ "next" trượt phải, ảnh phóng nhẹ + hiện màu gốc (A5) */
+.next-block { transition: background-color .5s var(--out-expo); }
+.next-label { transition: transform .75s var(--out-expo); }
+.next-block:hover { background-color: var(--red); }
+.next-block:hover .next-label { transform: translate3d(calc(32 * var(--px)), 0, 0); }
+.next-block:hover .img-mask.is-in .img,
+.no-motion .next-block:hover .img-mask .img { transform: scale(1.06) !important; }
+
+/* Trang Contact: chữ "Hanoi" đầu đoạn (Napkin 128px) · khối LEAVE A MESSAGE dùng chung kiểu khối NEXT */
+.contact-lead { line-height: normal; }
+.message-label {
+  font-family: 'Dont Waste That Napkin', 'Cal Sans', sans-serif;
+  font-size: calc(100 * var(--px)); line-height: normal;
+  color: var(--tag-ink); text-align: center; text-transform: uppercase;
+}
+
+/* Ảnh tạm chưa có bản Figma */
+.is-todo { outline: 3px dashed #ffd400; outline-offset: -3px; }
+.todo-badge {
+  position: absolute; left: 0; top: 0; z-index: 2; padding: 4px 8px;
+  background: #ffd400; color: #000; font: 12px/1 system-ui, sans-serif;
+}
+
+/* ---------- 5. Footer (tag Tel / Email / Web) ---------- */
+.site-footer {
+  position: relative; z-index: 100;
+  width: 100%; height: calc(235 * var(--px));
+  background-color: var(--bg);
+}
+.site-footer::before {                              /* đường kẻ ngang trên footer */
+  content: ""; position: absolute; top: 0; left: 0; z-index: 1;
+  width: 100%; height: var(--line);
+  background-color: var(--ink);
+}
+.f-tags { position: relative; height: 100%; }
+.f-tag {
+  position: absolute; display: block;
+  background-color: var(--tag); color: var(--tag-ink);
+  font-size: calc(36 * var(--px)); line-height: normal; white-space: nowrap;
+  text-decoration: none;
+}
+/* Tag có link: đảo màu khi hover */
+.f-tag.is-link { z-index: 1; transition: background-color .3s var(--ease-out), color .3s var(--ease-out); }
+.f-tag.is-link:hover { background-color: var(--fg); color: var(--bg); }
+
+/* ---------- 6. Ảnh ---------- */
+.img-mask { width: 100%; overflow: hidden; position: relative; }
+.img { width: 100%; height: 100%; object-fit: cover; }
+/* A5: halftone → ảnh màu gốc khi hover (ảnh gốc nằm dưới, ảnh halftone mờ dần) */
+.img-mask.has-orig .img-orig { position: absolute; inset: 0; }
+.img-mask.has-orig .img-tone { position: relative; transition: opacity .6s var(--ease-out); }
+/* chỉ ảnh có bản màu bên dưới (trang di tích) mới mờ đi; ảnh không có bản màu giữ nguyên */
+.cv-img:hover .has-orig .img-tone, .next-block:hover .has-orig .img-tone,
+.proj-card:hover .has-orig .img-tone { opacity: 0; }
+.js .img-mask.has-orig .img-tone { transition: transform 1s var(--out-expo), opacity .6s var(--ease-out); }
+
+/* A16: hover ảnh nổi lên dần — nâng + phóng nhẹ + bóng đổ, cùng nhịp với lớp halftone mờ đi */
+.cv-img, .proj-card .img-mask {
+  box-shadow: 0 0 0 0 rgba(0, 10, 40, 0);       /* cùng dạng với bóng lúc hover để chuyển mượt */
+  transition: transform .8s var(--out-quint), box-shadow .8s var(--out-quint);
+  will-change: transform;
+}
+.canvas > .cv-img:hover, .next-block:hover .cv-img, .proj-card:hover .img-mask {
+  z-index: 2;
+  transform: translate3d(0, calc(-14 * var(--px)), 0) scale(1.015);
+  box-shadow: 0 calc(30 * var(--px)) calc(60 * var(--px)) calc(-18 * var(--px)) rgba(0, 10, 40, .38);
+}
+
+
+/* =========================================================
+   7. Project — cùng khung trang di tích, đơn vị px Figma
+   ========================================================= */
+.proj-page { padding: calc(71 * var(--px)) calc(61 * var(--px)) calc(110 * var(--px)); }
+.proj-title { margin-bottom: calc(60 * var(--px)); }
+.proj-title.is-archives { margin-top: calc(80 * var(--px)); }
+
+.proj-list { column-count: 3; column-gap: calc(30 * var(--px)); }
+.proj-li { display: inline-block; width: 100%; margin-bottom: calc(40 * var(--px)); break-inside: avoid;
+  transition: opacity .25s var(--ease-out), transform .25s var(--ease-out); }
+.proj-li.is-out { opacity: 0; transform: scale(.96); }
+.proj-li.is-hidden { display: none; }
+.proj-card { display: block; color: var(--fg); text-decoration: none; }
+.proj-card .img-mask { aspect-ratio: var(--ratio, 4 / 3); }
+.card-meta { display: flex; flex-direction: column; gap: calc(4 * var(--px)); margin-top: calc(12 * var(--px)); }
+.no-result { display: none; }
+.no-result.is-visible { display: block; }
+
+/* Archives: năm | tên, kẻ đen giữa các dòng */
+.archive-list { border-top: var(--line) solid var(--ink); }
+.archive-row {
+  display: flex; gap: calc(40 * var(--px)); padding: calc(18 * var(--px)) 0;
+  border-bottom: var(--line) solid var(--ink);
+  color: var(--fg); text-decoration: none;
+  transition: background-color .3s var(--ease-out), color .3s var(--ease-out);
+}
+.archive-row .year { flex: none; width: calc(110 * var(--px)); padding-left: calc(12 * var(--px)); }
+.archive-row:hover { background-color: var(--fg); color: var(--bg); }
+
+/* Bộ lọc trong cột menu: tag đỏ như footer, chọn → xanh */
+.side-extra { padding: calc(40 * var(--px)) calc(30 * var(--px)) calc(40 * var(--px)) calc(53 * var(--px)); }
+.fs-form fieldset { display: flex; flex-wrap: wrap; gap: calc(12 * var(--px)); margin: 0; padding: 0; border: 0; }
+.fs-radio, .reset-btn {
+  display: inline-block; padding: calc(8 * var(--px)) calc(18 * var(--px));
+  font: inherit; font-size: calc(28 * var(--px)); line-height: normal;
+  cursor: pointer; transition: background-color .3s var(--ease-out), color .3s var(--ease-out);
+}
+.fs-radio { background-color: var(--red); color: var(--tag-ink); }
+.fs-radio input { position: absolute; opacity: 0; pointer-events: none; }
+.fs-radio:hover, .fs-radio.is-active { background-color: var(--blue); }
+.fs-radio:has(input:focus-visible) { outline: var(--line) solid var(--ink); outline-offset: 2px; }
+.reset-btn { margin-top: calc(24 * var(--px)); border: var(--line) solid var(--fg); background: none; color: var(--fg); }
+.reset-btn:hover { background-color: var(--fg); color: var(--bg); }
+
+
+/* =========================================================
+   8. Animation (Webflow IX2 của outthere.studio) — chỉ khi có JS (html.js)
+   ========================================================= */
+/* A2: đường kẻ chạy ra */
+.js .divider { width: 0; transition: width 1.75s var(--in-out-expo); }
+.js .divider.is-in { width: 100%; }
+.js .side-line.divider.is-in { width: calc(100% - 7 * var(--px)); }
+
+/* Kẻ dọc giữa 2 cột: chạy từ trên xuống khi tải trang · kẻ ngang footer: chạy ra từ giữa */
+.js .col-main::after { transform: scaleY(0); transition: transform 1.75s var(--in-out-expo); }
+.js .shell.is-in .col-main::after { transform: none; }
+.js .site-footer::before { transform: scaleX(0); transition: transform 1.75s var(--in-out-expo); }
+.js .site-footer.is-in::before { transform: none; }
+
+/* A3: ảnh scale 1.1 → 1; ảnh trong collage hiện dần khi cuộn tới */
+.js .img-mask .img { transform: scale(1.1); transition: transform 1s var(--out-expo); }
+.js .img-mask.is-in .img { transform: scale(1); }
+.js .canvas .img-mask { opacity: 0; transition: opacity .8s var(--ease-out); }
+.js .canvas .img-mask.is-in { opacity: 1; }
+
+/* A11: trượt từ dưới lên */
+.js [data-slide] {
+  opacity: 0; transform: translate3d(0, 100px, 0);
+  transition: opacity 1s var(--out-quart), transform 1s var(--out-quart);
+  transition-delay: calc(150ms + var(--i, 0) * 100ms);
+}
+.js [data-slide].is-in { opacity: 1; transform: none; }
+/* tag footer có link: giữ hiệu ứng trượt có trễ, còn đổi màu hover thì tức thì */
+.js .f-tag.is-link[data-slide] {
+  transition-property: opacity, transform, background-color, color;
+  transition-duration: 1s, 1s, .3s, .3s;
+  transition-timing-function: var(--out-quart), var(--out-quart), var(--ease-out), var(--ease-out);
+  transition-delay: calc(150ms + var(--i, 0) * 100ms), calc(150ms + var(--i, 0) * 100ms), 0s, 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .divider, .js .img-mask .img, .js .canvas .img-mask, .js [data-slide], .proj-li,
+  .js .col-main::after, .js .site-footer::before, .next-block, .next-label { transition-duration: .01ms !important; transition-delay: 0s !important; }
+  .cv-img:hover, .next-block:hover .cv-img, .proj-card:hover .img-mask { transform: none !important; }
+  .js .img-mask .img, .js [data-slide] { transform: none !important; }
+}
+
+/* html.no-motion: tắt toàn bộ animation (NO_MOTION trong js/main.js) */
+.no-motion *, .no-motion *::before, .no-motion *::after { transition: none !important; animation: none !important; }
+.no-motion [data-slide], .no-motion .canvas .img-mask { opacity: 1 !important; }
+.no-motion .col-main::after, .no-motion .site-footer::before { transform: none !important; }
+.no-motion .divider { width: 100% !important; }
+.no-motion .side-line.divider { width: calc(100% - 7 * var(--px)) !important; }
+.no-motion .img-mask .img, .no-motion [data-slide] { transform: none !important; }

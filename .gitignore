@@ -1,0 +1,12 @@
+# Cấu hình cá nhân / bí mật
+.env
+.env.*
+*.local.json
+.claude/settings.local.json
+
+# Rác hệ điều hành / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
