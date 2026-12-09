@@ -64,6 +64,17 @@ Mọi trang dùng chung cột menu dính bên phải (trang chủ ghi HANOI, tra
 Bỏ so với bản 1: A6 (sidebar info), A8 (logo mini hiện dần), A10 (nút Say hello).
 `?static` trên URL tắt toàn bộ animation (để so bố cục với Figma). Tôn trọng `prefers-reduced-motion`.
 
+## Responsive (style.css mục 9, breakpoint 900px — cùng `mobile` trong main.js)
+- **> 900px**: bố cục Figma co giãn theo bề rộng (1 px Figma = bề rộng / 1800), đúng toạ độ Figma.
+- **≤ 900px** (tablet dọc, điện thoại):
+  - Cột menu → thanh menu dính trên cùng; kẻ dưới menu chạy ra thay cho kẻ dọc.
+  - Canvas xếp dọc theo thứ tự y trong Figma. Ảnh cạnh nhau trong Figma (chồng nhau quá nửa chiều cao) được pages.js `arrange()` gói vào `.cv-row > .cv-col`: hàng flex, cột rộng theo tỉ lệ Figma, canh đáy, giữ tỉ lệ khung (`aspect-ratio`). Trên desktop hai lớp này là `display: contents`.
+  - Logo trang chủ dính góc trên, chỉ co lại khi cuộn. Khối NEXT / LEAVE A MESSAGE tràn hết bề ngang. Footer vẫn 1 hàng Tel / Email / Web như desktop (lưới 3 cột), chữ co theo bề ngang để luôn vừa: 16px tablet → ~11.5px iPhone SE → ~10.5px Galaxy Fold. `html { scrollbar-gutter: stable }` để thanh cuộn không làm đổi bề ngang.
+  - Project: bộ lọc chuyển xuống dưới tiêu đề (main.js `placeExtra`), lưới 2 cột (1 cột ≤ 360px).
+  - Logo trang chủ cắt sát vùng chữ (467×202 trong khung 913×405), rộng `min(80%, 70vh)`; tiêu đề `min(12vw, 84px, 17vh)` để điện thoại xoay ngang không bị chiếm hết màn. Link menu cao ≥ 44px cho dễ chạm.
+- Mọi animation giữ nguyên; hover nổi ảnh nhẹ hơn trên mobile.
+- Cuộn rất nhanh có thể làm phần tử lướt qua mà IntersectionObserver không bắt được → main.js `sweep()` sau mỗi lần cuộn cho hiện mọi phần tử đã qua mép dưới màn hình.
+- Đã đo tự động 22 khổ màn (Galaxy Fold 344 → 4K 3840, dọc + ngang) × 9 trang: không cuộn ngang, không tràn, không kẹt animation, ảnh đúng tỉ lệ, chữ ≥ 12px.
+
 ## Còn lại
-- Responsive / mobile cho trang chủ + di tích (hiện co theo tỉ lệ 1800px).
 - Bản nét hơn cho ảnh màu temple-5, turtle-tower-1, pagoda-2.

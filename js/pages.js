@@ -14,8 +14,10 @@
 
   /* ---------- Canvas theo toạ độ Figma (1 đơn vị = 1px trên artboard 1800px) ---------- */
   function u(n) { return 'calc(' + n + ' * var(--px))'; }
+  // aspect-ratio chỉ có tác dụng trên mobile, khi bỏ width/height cố định để ảnh co theo cột
   function boxStyle(b) {
-    return 'left:' + u(b[0]) + ';top:' + u(b[1]) + ';width:' + u(b[2]) + (b[3] != null ? ';height:' + u(b[3]) : '');
+    return 'left:' + u(b[0]) + ';top:' + u(b[1]) + ';width:' + u(b[2]) +
+      (b[3] != null ? ';height:' + u(b[3]) + ';aspect-ratio:' + b[2] + ' / ' + b[3] : '');
   }
   // Ảnh màu gốc (nếu có) nằm dưới ảnh halftone; hover thì ảnh halftone mờ đi. Chỉ dùng ở trang di tích.
   function original(src) {
@@ -42,6 +44,38 @@
     return list.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
   }
 
+  // Xếp phần tử canvas theo thứ tự từ trên xuống. Ảnh nằm cạnh nhau trong Figma (chồng nhau quá nửa chiều cao)
+  // được gói vào .cv-row > .cv-col: desktop là display: contents (vẫn định vị tuyệt đối),
+  // mobile thành hàng flex, cột rộng theo tỉ lệ Figma nên ảnh giữ đúng bố cục cạnh nhau.
+  function arrange(items) {
+    items.sort(function (a, b) { return a.box[1] - b.box[1]; });
+    var html = '', i = 0;
+    while (i < items.length) {
+      var group = [items[i]], bottom = items[i].box[1] + (items[i].box[3] || 0), j = i + 1;
+      while (items[i].img && j < items.length && items[j].img && items[j].box[1] < bottom - items[j].box[3] / 2) {
+        bottom = Math.max(bottom, items[j].box[1] + items[j].box[3]);
+        group.push(items[j++]);
+      }
+      i = j;
+      if (group.length === 1) { html += group[0].html; continue; }
+      // trong hàng: ảnh trùng nhau theo chiều ngang thì chồng thành một cột
+      var cols = [];
+      group.sort(function (a, b) { return a.box[0] - b.box[0]; }).forEach(function (it) {
+        var c = cols.filter(function (c) { return it.box[0] < c.right && it.box[0] + it.box[2] > c.left; })[0];
+        if (!c) cols.push(c = { left: it.box[0], right: 0, items: [] });
+        c.right = Math.max(c.right, it.box[0] + it.box[2]);
+        c.items.push(it);
+      });
+      html += '<div class="cv-row">' + cols.map(function (c) {
+        c.items.sort(function (a, b) { return a.box[1] - b.box[1]; });
+        return '<div class="cv-col" style="flex:' + (c.right - c.left) + ' 1 0">' + c.items.map(function (it) { return it.html; }).join('') + '</div>';
+      }).join('') + '</div>';
+    }
+    return html;
+  }
+  function img(box, html) { return { box: box, html: html, img: true }; }
+  function text(box, html) { return { box: box, html: html }; }
+
   /* ---------- Trang chủ ---------- */
   function renderHome(root) {
     var H = window.HOME;
@@ -49,12 +83,13 @@
     // Logo HÀNỘI: chỗ giữ trong canvas, logo thật cố định để thu nhỏ khi cuộn (main.js)
     html += '<a href="index.html" class="home-logo" style="' + boxStyle(H.logo) + '" aria-label="HÀNỘI, home">' +
       '<img src="assets/hanoi-logo.svg" width="913" height="405" alt="HÀNỘI"></a>';
-    H.images.forEach(function (img) {
-      var l = byId[img.id];
-      html += figure(img, l.alt, href(l));
-    });
-    html += '<p class="cv-item t-36" data-slide style="' + boxStyle(H.intro) + '">' + esc(H.introText) + '</p>';
-    html += '<div class="cv-item t-24 t-flow" data-slide style="' + boxStyle(H.more) + '">' + paragraphs(H.moreText) + '</div>';
+    html += arrange(H.images.map(function (im) {
+      var l = byId[im.id];
+      return img(im.box, figure(im, l.alt, href(l)));
+    }).concat([
+      text(H.intro, '<p class="cv-item t-36" data-slide style="' + boxStyle(H.intro) + '">' + esc(H.introText) + '</p>'),
+      text(H.more, '<div class="cv-item t-24 t-flow" data-slide style="' + boxStyle(H.more) + '">' + paragraphs(H.moreText) + '</div>')
+    ]));
     html += '</div>';
     root.innerHTML = html;
   }
@@ -68,10 +103,12 @@
     document.title = l.name + ' | HÀNỘI';
 
     var html = '<div class="canvas" style="height:' + u(g.next.top + 536) + '">';
-    html += '<h1 class="cv-item t-display" data-slide style="' + boxStyle(g.title) + '">' + esc(l.name) + '</h1>';
-    html += '<p class="cv-item t-36" data-slide style="--i:1;' + boxStyle(g.intro) + '">' + esc(l.intro) + '</p>';
-    g.images.forEach(function (img) { html += figure(img, l.alt); });
-    if (l.body) html += '<div class="cv-item t-36 t-flow" data-slide style="' + boxStyle(g.body) + '">' + paragraphs(l.body) + '</div>';
+    var items = [
+      text(g.title, '<h1 class="cv-item t-display" data-slide style="' + boxStyle(g.title) + '">' + esc(l.name) + '</h1>'),
+      text(g.intro, '<p class="cv-item t-36" data-slide style="--i:1;' + boxStyle(g.intro) + '">' + esc(l.intro) + '</p>')
+    ].concat(g.images.map(function (im) { return img(im.box, figure(im, l.alt)); }));
+    if (l.body) items.push(text(g.body, '<div class="cv-item t-36 t-flow" data-slide style="' + boxStyle(g.body) + '">' + paragraphs(l.body) + '</div>'));
+    html += arrange(items);
     // Khối NEXT (1345 × 536)
     html += '<a href="' + href(next) + '" class="next-block" style="top:' + u(g.next.top) + '" aria-label="Next: ' + esc(next.name) + '">' +
       '<span class="next-label t-display">next</span>' +
