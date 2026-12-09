@@ -104,6 +104,21 @@
     sweepTimer = setTimeout(sweep, 120);
   }, { passive: true });
 
+  /* ---------- 2b. A5 trên mobile / màn cảm ứng: không hover được nên ảnh hiện màu gốc khi lướt qua giữa màn hình ---------- */
+  // Ảnh chạm dải giữa màn (30% chiều cao) thì hiện màu, ra khỏi dải thì về halftone
+  var touch = window.matchMedia('(max-width: 900px), (hover: none)');
+  var tones = document.querySelectorAll('.img-mask.has-orig');
+  if (tones.length && 'IntersectionObserver' in window) {
+    var colorIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { e.target.classList.toggle('is-color', e.isIntersecting && touch.matches); });
+    }, { rootMargin: '-35% 0px -35% 0px', threshold: 0 });
+    tones.forEach(function (e) { colorIO.observe(e); });
+    touch.addEventListener('change', function () {
+      if (!touch.matches) tones.forEach(function (e) { e.classList.remove('is-color'); });
+      else tones.forEach(function (e) { colorIO.unobserve(e); colorIO.observe(e); });   // tính lại trạng thái
+    });
+  }
+
   /* ---------- 3. A4 gạch chân nav: hover in 0→100% (500ms outExpo), out →0 (750ms inOutExpo) ---------- */
   document.querySelectorAll('.nav-link').forEach(function (el) {
     var u = el.querySelector('.u-line');

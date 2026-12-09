@@ -52,7 +52,7 @@ Mọi trang dùng chung cột menu dính bên phải (trang chủ ghi HANOI, tra
 | A2 | kẻ dưới menu, kẻ footer, divider | vào viewport (-5%) | chạy ra 0→100%, 1750ms inOutExpo |
 | A3 | ảnh | vào viewport | scale 1.1→1 1000ms outExpo; ảnh collage opacity 0→1 800ms |
 | A4 | link menu | hover | gạch chân 0→100% 500ms outExpo; ra →0 750ms inOutExpo |
-| A5 | ảnh halftone (chỉ trang di tích) | hover ảnh, khối NEXT | lớp halftone mờ đi 600ms → hiện ảnh màu gốc. Trang chủ / Project không đổi màu |
+| A5 | ảnh halftone (chỉ trang di tích) | hover ảnh, khối NEXT | lớp halftone mờ đi 600ms → hiện ảnh màu gốc. Trang chủ / Project không đổi màu. Mobile (≤ 900px) và màn cảm ứng: không có hover nên ảnh hiện màu khi chạm dải giữa màn (30% chiều cao), lướt qua thì về halftone (main.js 2b, class `is-color`) |
 | A7 | logo HÀNỘI trang chủ | cuộn 0 → cao logo | scale 1→0.22, dịch lên sát mép, easeOutCubic |
 | A11 | tiêu đề, đoạn văn, tag footer | vào viewport | trượt lên 100px + hiện, 1000ms outQuart, trễ 150ms + 100ms/phần tử |
 | A12 | khối NEXT | hover | nền xanh → đỏ 500ms, chữ "next" trượt phải, ảnh phóng 1.06 + A5 |
@@ -68,7 +68,7 @@ Bỏ so với bản 1: A6 (sidebar info), A8 (logo mini hiện dần), A10 (nút
 - **> 900px**: bố cục Figma co giãn theo bề rộng (1 px Figma = bề rộng / 1800), đúng toạ độ Figma.
 - **≤ 900px** (tablet dọc, điện thoại):
   - Cột menu → thanh menu dính trên cùng; kẻ dưới menu chạy ra thay cho kẻ dọc.
-  - Canvas xếp dọc theo thứ tự y trong Figma. Ảnh cạnh nhau trong Figma (chồng nhau quá nửa chiều cao) được pages.js `arrange()` gói vào `.cv-row > .cv-col`: hàng flex, cột rộng theo tỉ lệ Figma, canh đáy, giữ tỉ lệ khung (`aspect-ratio`). Trên desktop hai lớp này là `display: contents`.
+  - Canvas xếp dọc theo thứ tự y trong Figma. Ảnh cạnh nhau trong Figma (chồng nhau quá nửa chiều cao) được pages.js `arrange()` gói vào `.cv-row > .cv-col`: hàng flex, cột rộng theo tỉ lệ Figma, giữ tỉ lệ khung (`aspect-ratio`). Cột thấp hơn cột cao nhất được đánh `.cv-fill`: ảnh cuối giãn cho bằng chiều cao hàng (cắt kiểu cover), để không còn ô trống phía trên ảnh. Trên desktop hai lớp này là `display: contents`.
   - Logo trang chủ dính góc trên, chỉ co lại khi cuộn. Khối NEXT / LEAVE A MESSAGE tràn hết bề ngang. Footer vẫn 1 hàng Tel / Email / Web như desktop (lưới 3 cột), chữ co theo bề ngang để luôn vừa: 16px tablet → ~11.5px iPhone SE → ~10.5px Galaxy Fold. `html { scrollbar-gutter: stable }` để thanh cuộn không làm đổi bề ngang.
   - Project: bộ lọc chuyển xuống dưới tiêu đề (main.js `placeExtra`), lưới 2 cột (1 cột ≤ 360px).
   - Logo trang chủ cắt sát vùng chữ (467×202 trong khung 913×405), rộng `min(80%, 70vh)`; tiêu đề `min(12vw, 84px, 17vh)` để điện thoại xoay ngang không bị chiếm hết màn. Link menu cao ≥ 44px cho dễ chạm.

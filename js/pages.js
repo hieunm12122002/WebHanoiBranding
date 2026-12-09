@@ -66,9 +66,15 @@
         c.right = Math.max(c.right, it.box[0] + it.box[2]);
         c.items.push(it);
       });
+      // chiều cao cột trên mobile ∝ rộng cột × Σ(cao/rộng ảnh); cột thấp hơn cột cao nhất thì giãn ảnh cuối
+      // cho bằng (.cv-fill), không để trống một ô phía trên
+      cols.forEach(function (c) {
+        c.h = (c.right - c.left) * c.items.reduce(function (s, it) { return s + it.box[3] / it.box[2]; }, 0);
+      });
+      var maxH = Math.max.apply(null, cols.map(function (c) { return c.h; }));
       html += '<div class="cv-row">' + cols.map(function (c) {
         c.items.sort(function (a, b) { return a.box[1] - b.box[1]; });
-        return '<div class="cv-col" style="flex:' + (c.right - c.left) + ' 1 0">' + c.items.map(function (it) { return it.html; }).join('') + '</div>';
+        return '<div class="cv-col' + (c.h < maxH ? ' cv-fill' : '') + '" style="flex:' + (c.right - c.left) + ' 1 0">' + c.items.map(function (it) { return it.html; }).join('') + '</div>';
       }).join('') + '</div>';
     }
     return html;

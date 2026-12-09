@@ -176,7 +176,7 @@ h1, h2, h3, p, ul { margin: 0; font-weight: 400; }
 .img-mask.has-orig .img-tone { position: relative; transition: opacity .6s var(--ease-out); }
 /* chỉ ảnh có bản màu bên dưới (trang di tích) mới mờ đi; ảnh không có bản màu giữ nguyên */
 .cv-img:hover .has-orig .img-tone, .next-block:hover .has-orig .img-tone,
-.proj-card:hover .has-orig .img-tone { opacity: 0; }
+.proj-card:hover .has-orig .img-tone, .has-orig.is-color .img-tone { opacity: 0; }   /* is-color: mobile lướt qua (main.js 2b) */
 .js .img-mask.has-orig .img-tone { transition: transform 1s var(--out-expo), opacity .6s var(--ease-out); }
 
 /* A16: hover ảnh nổi lên dần — nâng + phóng nhẹ + bóng đổ, cùng nhịp với lớp halftone mờ đi */
@@ -316,8 +316,11 @@ h1, h2, h3, p, ul { margin: 0; font-weight: 400; }
   .canvas { display: flex; flex-direction: column; gap: 20px; height: auto !important; padding: 28px var(--gut) 0; }
   .cv-item { position: relative; left: auto !important; top: auto !important; width: auto !important; }
   .cv-img { width: 100% !important; height: auto !important; }
-  .cv-row { display: flex; align-items: flex-end; gap: 10px; }          /* Figma: ảnh trong hàng canh đáy */
+  .cv-row { display: flex; align-items: stretch; gap: 10px; }
   .cv-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  /* Cột thấp hơn (pages.js arrange): ảnh cuối giãn cho bằng cột cao nhất, cắt theo object-fit: cover */
+  .cv-fill > .cv-img:last-child { flex: 1 1 auto; aspect-ratio: auto !important; position: relative; min-height: 60px; }
+  .cv-fill > .cv-img:last-child > .img-mask { position: absolute; inset: 0; height: auto; }
   .canvas .cv-img:hover, .next-block:hover .cv-img { transform: translate3d(0, -6px, 0) scale(1.015); box-shadow: 0 14px 28px -10px rgba(0, 10, 40, .38); }
 
   /* Logo trang chủ: dính góc trên (nằm trên thanh menu), co lại khi cuộn */
